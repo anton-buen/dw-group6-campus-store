@@ -1,0 +1,74 @@
+{
+  "name": "Campus Store Sales Overview",
+  "description": "Governed net-sales KPIs and trends by branch, term, exam week, and student college.",
+  "width": "full",
+  "metric": {
+    "name": "net_sales",
+    "definition": "mart.v_net_sales.net_sales",
+    "unit": "PHP"
+  },
+  "cards": [
+    {
+      "name": "KPI - Total Net Sales",
+      "type": "scalar",
+      "layout": { "x": 0, "y": 0, "width": 6, "height": 3 },
+      "query_sql": "SELECT\n    COUNT(*) AS fact_lines,\n    SUM(net_sales) AS total_net_sales\nFROM mart.v_net_sales;",
+      "visualization": {
+        "field": "total_net_sales",
+        "decimals": 2,
+        "prefix": "₱"
+      }
+    },
+    {
+      "name": "KPI - Fact Lines",
+      "type": "scalar",
+      "layout": { "x": 6, "y": 0, "width": 6, "height": 3 },
+      "query_sql": "SELECT COUNT(*) AS fact_lines\nFROM mart.v_net_sales;",
+      "visualization": {
+        "field": "fact_lines"
+      }
+    },
+    {
+      "name": "Net Sales by Branch and Term",
+      "type": "bar",
+      "layout": { "x": 12, "y": 0, "width": 12, "height": 6 },
+      "query_sql": "SELECT\n    b.branch_name,\n    t.term_code,\n    SUM(v.net_sales) AS net_sales\nFROM mart.v_net_sales v\nJOIN mart.dim_branch b ON v.branch_key = b.branch_key\nJOIN shared.dim_term t ON v.term_key = t.term_key\nGROUP BY b.branch_name, t.term_code\nORDER BY b.branch_name, t.term_code;",
+      "visualization": {
+        "dimensions": ["branch_name", "term_code"],
+        "metric": "net_sales"
+      }
+    },
+    {
+      "name": "Monthly Net Sales by Branch",
+      "type": "line",
+      "layout": { "x": 0, "y": 3, "width": 12, "height": 6 },
+      "query_sql": "SELECT\n    b.branch_name,\n    d.year_month,\n    SUM(v.net_sales) AS monthly_net_sales\nFROM mart.v_net_sales v\nJOIN mart.dim_branch b ON v.branch_key = b.branch_key\nJOIN shared.dim_date d ON v.date_key = d.date_key\nGROUP BY b.branch_name, d.year_month\nORDER BY d.year_month, b.branch_name;",
+      "visualization": {
+        "dimensions": ["year_month", "branch_name"],
+        "metric": "monthly_net_sales"
+      }
+    },
+    {
+      "name": "Canteen Avg Daily Sales - Exam vs Regular",
+      "type": "bar",
+      "layout": { "x": 12, "y": 6, "width": 12, "height": 6 },
+      "query_sql": "WITH daily_canteen AS (\n    SELECT\n        d.full_date,\n        d.is_exam_week,\n        SUM(v.net_sales) AS daily_net_sales\n    FROM mart.v_net_sales v\n    JOIN mart.dim_branch b ON v.branch_key = b.branch_key\n    JOIN shared.dim_date d ON v.date_key = d.date_key\n    WHERE b.branch_type = 'CANTEEN'\n    GROUP BY d.full_date, d.is_exam_week\n)\nSELECT\n    CASE WHEN is_exam_week THEN 'Exam Week' ELSE 'Regular Week' END AS week_type,\n    ROUND(AVG(daily_net_sales), 2) AS avg_daily_net_sales\nFROM daily_canteen\nGROUP BY is_exam_week\nORDER BY is_exam_week DESC;",
+      "visualization": {
+        "dimensions": ["week_type"],
+        "metric": "avg_daily_net_sales"
+      }
+    },
+    {
+      "name": "Student Spend per Buyer by College",
+      "type": "bar",
+      "layout": { "x": 0, "y": 9, "width": 12, "height": 6 },
+      "query_sql": "SELECT\n    col.college_code || ' - ' || col.college_name AS college,\n    ROUND(\n        SUM(v.net_sales) / NULLIF(COUNT(DISTINCT c.customer_key), 0),\n        2\n    ) AS spend_per_buyer\nFROM mart.v_net_sales v\nJOIN mart.dim_customer c\n    ON v.customer_key = c.customer_key\nJOIN shared.dim_student s\n    ON c.student_id = s.student_id\n   AND s.is_current = true\nJOIN shared.dim_program pr\n    ON s.program_key = pr.program_key\nJOIN shared.dim_college col\n    ON pr.college_key = col.college_key\nWHERE c.customer_type = 'STUDENT'\nGROUP BY col.college_code, col.college_name\nORDER BY spend_per_buyer DESC;",
+      "visualization": {
+        "dimensions": ["college"],
+        "metric": "spend_per_buyer",
+        "show_values": true,
+        "y_axis_title": "Student spend per buyer (₱)"
+      }
+    }
+  ]
+}
