@@ -1,0 +1,253 @@
+   branch_type    |                    branch_name                    | term_code | net_sales  
+------------------+---------------------------------------------------+-----------+------------
+ BOOKSTORE        | Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    |  304962.20
+ BOOKSTORE        | Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    |  271871.80
+ BOOKSTORE        | Campus Bookstore Annex, Quadricentennial Pavilion | ALL TERMS |  576834.00
+ BOOKSTORE        | Campus Bookstore, Main Building                   | 2025-1    |  328488.70
+ BOOKSTORE        | Campus Bookstore, Main Building                   | 2025-2    |  286995.80
+ BOOKSTORE        | Campus Bookstore, Main Building                   | ALL TERMS |  615484.50
+ BOOKSTORE        | ALL BRANCHES                                      | ALL TERMS | 1192318.50
+ CANTEEN          | Campus Canteen, Multi-Deck Carpark                | 2025-1    |   84702.00
+ CANTEEN          | Campus Canteen, Multi-Deck Carpark                | 2025-2    |   85479.00
+ CANTEEN          | Campus Canteen, Multi-Deck Carpark                | ALL TERMS |  170181.00
+ CANTEEN          | Campus Canteen, Tan Yan Kee Student Center        | 2025-1    |   91148.00
+ CANTEEN          | Campus Canteen, Tan Yan Kee Student Center        | 2025-2    |   87812.00
+ CANTEEN          | Campus Canteen, Tan Yan Kee Student Center        | ALL TERMS |  178960.00
+ CANTEEN          | ALL BRANCHES                                      | ALL TERMS |  349141.00
+ ALL BRANCH TYPES | ALL BRANCHES                                      | ALL TERMS | 1541459.50
+(15 rows)
+
+ detail_sum | branch_subtotal_sum | branch_type_subtotal_sum | grand_total | all_levels_match_grand_total 
+------------+---------------------+--------------------------+-------------+------------------------------
+ 1541459.50 |          1541459.50 |               1541459.50 |  1541459.50 | t
+(1 row)
+
+ product_category |   customer_type    | net_sales  
+------------------+--------------------+------------
+ Accessories      | STAFF              |    7506.00
+ Accessories      | STUDENT            |   27460.00
+ Accessories      | UNKNOWN            |   33860.00
+ Accessories      | ALL CUSTOMER TYPES |   68826.00
+ Books            | STAFF              |   42795.00
+ Books            | STUDENT            |  164870.00
+ Books            | UNKNOWN            |  167918.00
+ Books            | ALL CUSTOMER TYPES |  375583.00
+ Drinks           | STAFF              |   10005.00
+ Drinks           | STUDENT            |   36593.00
+ Drinks           | UNKNOWN            |   35908.00
+ Drinks           | ALL CUSTOMER TYPES |   82506.00
+ Meals            | STAFF              |   20820.00
+ Meals            | STUDENT            |   73455.00
+ Meals            | UNKNOWN            |   80320.00
+ Meals            | ALL CUSTOMER TYPES |  174595.00
+ School Supplies  | STAFF              |   20101.50
+ School Supplies  | STUDENT            |   76466.00
+ School Supplies  | UNKNOWN            |   82322.00
+ School Supplies  | ALL CUSTOMER TYPES |  178889.50
+ Snacks           | STAFF              |   10710.00
+ Snacks           | STUDENT            |   34510.00
+ Snacks           | UNKNOWN            |   36965.00
+ Snacks           | ALL CUSTOMER TYPES |   82185.00
+ Uncategorized    | STAFF              |    4815.00
+ Uncategorized    | STUDENT            |   17515.00
+ Uncategorized    | UNKNOWN            |   14450.00
+ Uncategorized    | ALL CUSTOMER TYPES |   36780.00
+ Uniform          | STAFF              |   60795.00
+ Uniform          | STUDENT            |  238430.00
+ Uniform          | UNKNOWN            |  242870.00
+ Uniform          | ALL CUSTOMER TYPES |  542095.00
+ ALL CATEGORIES   | STAFF              |  177547.50
+ ALL CATEGORIES   | STUDENT            |  669299.00
+ ALL CATEGORIES   | UNKNOWN            |  694613.00
+ ALL CATEGORIES   | ALL CUSTOMER TYPES | 1541459.50
+(36 rows)
+
+ detail_sum | category_subtotal_sum | customer_type_subtotal_sum | grand_total | all_subtotals_match_grand_total 
+------------+-----------------------+----------------------------+-------------+---------------------------------
+ 1541459.50 |            1541459.50 |                 1541459.50 |  1541459.50 | t
+(1 row)
+
+                    branch_name                    | term_code | sales_rank | product_code |             product_name             | net_sales 
+---------------------------------------------------+-----------+------------+--------------+--------------------------------------+-----------
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    |          1 | BK-0001      | Type A Uniform Polo (Male)           |  49595.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    |          2 | BK-0002      | Type A Uniform Blouse (Female)       |  34906.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    |          3 | BK-0012      | Scientific Calculator                |  26000.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    |          4 | BK-0003      | PE Shirt                             |  25585.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    |          5 | BK-0016      | Introduction to Programming Textbook |  24955.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    |          1 | BK-0001      | Type A Uniform Polo (Male)           |  30160.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    |          2 | BK-0002      | Type A Uniform Blouse (Female)       |  28830.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    |          3 | BK-0012      | Scientific Calculator                |  28375.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    |          4 | BK-0003      | PE Shirt                             |  27360.00
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    |          5 | BK-0004      | PE Jogging Pants                     |  26448.00
+ Campus Bookstore, Main Building                   | 2025-1    |          1 | BK-0002      | Type A Uniform Blouse (Female)       |  36766.00
+ Campus Bookstore, Main Building                   | 2025-1    |          2 | BK-0001      | Type A Uniform Polo (Male)           |  36400.00
+ Campus Bookstore, Main Building                   | 2025-1    |          3 | BK-0016      | Introduction to Programming Textbook |  34155.00
+ Campus Bookstore, Main Building                   | 2025-1    |          4 | BK-0014      | Database Systems Textbook            |  32480.00
+ Campus Bookstore, Main Building                   | 2025-1    |          5 | BK-0015      | Calculus Textbook                    |  31326.00
+ Campus Bookstore, Main Building                   | 2025-2    |          1 | BK-0001      | Type A Uniform Polo (Male)           |  34190.00
+ Campus Bookstore, Main Building                   | 2025-2    |          2 | BK-0015      | Calculus Textbook                    |  31464.00
+ Campus Bookstore, Main Building                   | 2025-2    |          3 | BK-0002      | Type A Uniform Blouse (Female)       |  31124.00
+ Campus Bookstore, Main Building                   | 2025-2    |          4 | BK-0012      | Scientific Calculator                |  28375.00
+ Campus Bookstore, Main Building                   | 2025-2    |          5 | BK-0004      | PE Jogging Pants                     |  26112.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    |          1 | CN-0001      | Rice Meal, Chicken Adobo             |  11560.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    |          2 | CN-0002      | Rice Meal, Pork Sinigang             |   8280.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    |          3 | CN-0003      | Rice Meal, Fish Fillet               |   7735.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    |          4 | CN-0006      | Chicken Sandwich                     |   5115.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    |          5 | CN-0004      | Pancit Canton                        |   4920.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    |          1 | CN-0001      | Rice Meal, Chicken Adobo             |   9920.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    |          2 | CN-0003      | Rice Meal, Fish Fillet               |   9860.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    |          3 | CN-0002      | Rice Meal, Pork Sinigang             |   8100.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    |          4 | CN-0004      | Pancit Canton                        |   5880.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    |          5 | CN-0006      | Chicken Sandwich                     |   5830.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    |          1 | CN-0001      | Rice Meal, Chicken Adobo             |  11900.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    |          2 | CN-0002      | Rice Meal, Pork Sinigang             |   9900.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    |          3 | CN-0003      | Rice Meal, Fish Fillet               |   8755.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    |          4 | CN-0005      | Spaghetti                            |   5980.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    |          5 | CN-0004      | Pancit Canton                        |   5880.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    |          1 | CN-0001      | Rice Meal, Chicken Adobo             |  11495.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    |          2 | CN-0002      | Rice Meal, Pork Sinigang             |  10080.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    |          3 | CN-0003      | Rice Meal, Fish Fillet               |   8755.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    |          4 | CN-0004      | Pancit Canton                        |   5580.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    |          5 | CN-0007      | Siomai (4 pcs)                       |   4720.00
+(40 rows)
+
+                    branch_name                    | term_code | year_month | monthly_net_sales | mom_change | term_running_total 
+---------------------------------------------------+-----------+------------+-------------------+------------+--------------------
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    | 2025-08    |         101175.60 |            |          101175.60
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    | 2025-09    |          56301.30 |  -44874.30 |          157476.90
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    | 2025-10    |          64607.30 |    8306.00 |          222084.20
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    | 2025-11    |          55824.00 |   -8783.30 |          277908.20
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-1    | 2025-12    |          27054.00 |  -28770.00 |          304962.20
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    | 2026-01    |          89757.90 |   62703.90 |           89757.90
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    | 2026-02    |          43291.90 |  -46466.00 |          133049.80
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    | 2026-03    |          68178.40 |   24886.50 |          201228.20
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    | 2026-04    |          43525.10 |  -24653.30 |          244753.30
+ Campus Bookstore Annex, Quadricentennial Pavilion | 2025-2    | 2026-05    |          27118.50 |  -16406.60 |          271871.80
+ Campus Bookstore, Main Building                   | 2025-1    | 2025-08    |         116424.70 |            |          116424.70
+ Campus Bookstore, Main Building                   | 2025-1    | 2025-09    |          43044.70 |  -73380.00 |          159469.40
+ Campus Bookstore, Main Building                   | 2025-1    | 2025-10    |          72134.50 |   29089.80 |          231603.90
+ Campus Bookstore, Main Building                   | 2025-1    | 2025-11    |          63860.30 |   -8274.20 |          295464.20
+ Campus Bookstore, Main Building                   | 2025-1    | 2025-12    |          33024.50 |  -30835.80 |          328488.70
+ Campus Bookstore, Main Building                   | 2025-2    | 2026-01    |         102483.20 |   69458.70 |          102483.20
+ Campus Bookstore, Main Building                   | 2025-2    | 2026-02    |          49869.20 |  -52614.00 |          152352.40
+ Campus Bookstore, Main Building                   | 2025-2    | 2026-03    |          65154.80 |   15285.60 |          217507.20
+ Campus Bookstore, Main Building                   | 2025-2    | 2026-04    |          47292.80 |  -17862.00 |          264800.00
+ Campus Bookstore, Main Building                   | 2025-2    | 2026-05    |          22195.80 |  -25097.00 |          286995.80
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    | 2025-08    |          15401.00 |            |           15401.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    | 2025-09    |          19752.00 |    4351.00 |           35153.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    | 2025-10    |          20171.00 |     419.00 |           55324.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    | 2025-11    |          18823.00 |   -1348.00 |           74147.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-1    | 2025-12    |          10555.00 |   -8268.00 |           84702.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    | 2026-01    |          13401.00 |    2846.00 |           13401.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    | 2026-02    |          19139.00 |    5738.00 |           32540.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    | 2026-03    |          22473.00 |    3334.00 |           55013.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    | 2026-04    |          19103.00 |   -3370.00 |           74116.00
+ Campus Canteen, Multi-Deck Carpark                | 2025-2    | 2026-05    |          11363.00 |   -7740.00 |           85479.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    | 2025-08    |          19462.00 |            |           19462.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    | 2025-09    |          20693.00 |    1231.00 |           40155.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    | 2025-10    |          21927.00 |    1234.00 |           62082.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    | 2025-11    |          18167.00 |   -3760.00 |           80249.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-1    | 2025-12    |          10899.00 |   -7268.00 |           91148.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    | 2026-01    |          13969.00 |    3070.00 |           13969.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    | 2026-02    |          18766.00 |    4797.00 |           32735.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    | 2026-03    |          20399.00 |    1633.00 |           53134.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    | 2026-04    |          21943.00 |    1544.00 |           75077.00
+ Campus Canteen, Tan Yan Kee Student Center        | 2025-2    | 2026-05    |          12735.00 |   -9208.00 |           87812.00
+(40 rows)
+
+                branch_name                 | full_date  | daily_net_sales | moving_avg_7d 
+--------------------------------------------+------------+-----------------+---------------
+ Campus Canteen, Multi-Deck Carpark         | 2026-05-12 |          695.00 |        791.00
+ Campus Canteen, Multi-Deck Carpark         | 2026-05-13 |         1178.00 |        847.14
+ Campus Canteen, Multi-Deck Carpark         | 2026-05-14 |          560.00 |        785.71
+ Campus Canteen, Multi-Deck Carpark         | 2026-05-15 |          655.00 |        731.43
+ Campus Canteen, Multi-Deck Carpark         | 2026-05-16 |          520.00 |        679.14
+ Campus Canteen, Multi-Deck Carpark         | 2026-05-18 |         1434.00 |        807.57
+ Campus Canteen, Multi-Deck Carpark         | 2026-05-19 |          688.00 |        818.57
+ Campus Canteen, Tan Yan Kee Student Center | 2026-05-12 |          953.00 |        775.43
+ Campus Canteen, Tan Yan Kee Student Center | 2026-05-13 |         1020.00 |        846.86
+ Campus Canteen, Tan Yan Kee Student Center | 2026-05-14 |          805.00 |        809.71
+ Campus Canteen, Tan Yan Kee Student Center | 2026-05-15 |         1385.00 |        858.29
+ Campus Canteen, Tan Yan Kee Student Center | 2026-05-16 |          520.00 |        807.57
+ Campus Canteen, Tan Yan Kee Student Center | 2026-05-18 |         1443.00 |        981.57
+ Campus Canteen, Tan Yan Kee Student Center | 2026-05-19 |          886.00 |       1001.71
+(14 rows)
+
+  week_type   | active_days | avg_daily_net_sales | total_net_sales 
+--------------+-------------+---------------------+-----------------
+ Exam Week    |          20 |             2006.40 |        40128.00
+ Regular Week |         203 |             1522.23 |       309013.00
+(2 rows)
+
+ college_code |            college_name            | student_buyers | total_net_sales | spend_per_buyer 
+--------------+------------------------------------+----------------+-----------------+-----------------
+ CCS          | College of Computer Studies        |             15 |       199280.00 |        13285.33
+ CBA          | College of Business Administration |              8 |        98583.00 |        12322.88
+ CoS          | College of Science                 |             10 |       115009.00 |        11500.90S
+ CoE          | College of Engineering             |             14 |       144801.00 |        10342.93
+ CAL          | College of Arts and Letters        |              5 |        49309.00 |         9861.80
+(5 rows)
+
+ product_code |       product_name       | price_period | dim_unit_price |     valid_from      |      valid_to       | units_sold | net_sales 
+--------------+--------------------------+--------------+----------------+---------------------+---------------------+------------+-----------
+ BK-0003      | PE Shirt                 | OLD_PRICE    |         350.00 | 1900-01-01 00:00:00 | 2026-05-15 06:00:00 |        298 | 102795.00
+ BK-0003      | PE Shirt                 | NEW_PRICE    |         380.00 | 2026-05-15 06:00:00 | 9999-12-31 00:00:00 |          3 |   1140.00
+ CN-0001      | Rice Meal, Chicken Adobo | OLD_PRICE    |          85.00 | 1900-01-01 00:00:00 | 2026-05-15 06:00:00 |        519 |  44115.00
+ CN-0001      | Rice Meal, Chicken Adobo | NEW_PRICE    |          95.00 | 2026-05-15 06:00:00 | 9999-12-31 00:00:00 |          8 |    760.00
+ CN-0012      | Bottled Water, 500 ml    | OLD_PRICE    |          20.00 | 1900-01-01 00:00:00 | 2026-05-15 06:00:00 |        790 |  15800.00
+ CN-0012      | Bottled Water, 500 ml    | NEW_PRICE    |          25.00 | 2026-05-15 06:00:00 | 9999-12-31 00:00:00 |         10 |    250.00
+(6 rows)
+
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ MixedAggregate  (cost=2.18..672.42 rows=23 width=88) (actual time=6.064..6.068 rows=15.00 loops=1)
+   Hash Key: b.branch_type, b.branch_name, t.term_code
+   Hash Key: b.branch_type, b.branch_name
+   Hash Key: b.branch_type
+   Group Key: ()
+   Batches: 1  Memory Usage: 56kB
+   Buffers: shared hit=173
+   ->  Hash Join  (cost=2.18..438.16 rows=9359 width=88) (actual time=0.018..2.634 rows=9359.00 loops=1)
+         Hash Cond: (f.term_key = t.term_key)
+         Buffers: shared hit=173
+         ->  Hash Join  (cost=1.09..386.47 rows=9359 width=85) (actual time=0.010..1.755 rows=9359.00 loops=1)
+               Hash Cond: (f.branch_key = b.branch_key)
+               Buffers: shared hit=172
+               ->  Seq Scan on fct_sales f  (cost=0.00..334.78 rows=9359 width=40) (actual time=0.002..0.891 rows=9359.00 loops=1)
+                     Buffers: shared hit=171
+               ->  Hash  (cost=1.04..1.04 rows=4 width=53) (actual time=0.004..0.004 rows=4.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on dim_branch b  (cost=0.00..1.04 rows=4 width=53) (actual time=0.002..0.002 rows=4.00 loops=1)
+                           Buffers: shared hit=1
+         ->  Hash  (cost=1.04..1.04 rows=4 width=11) (actual time=0.006..0.007 rows=4.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on dim_term t  (cost=0.00..1.04 rows=4 width=11) (actual time=0.004..0.005 rows=4.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.136 ms
+ Execution Time: 6.093 ms
+(29 rows)
+
+CREATE MATERIALIZED VIEW
+REFRESH MATERIALIZED VIEW
+ANALYZE
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ MixedAggregate  (cost=0.00..1.42 rows=11 width=88) (actual time=0.019..0.023 rows=15.00 loops=1)
+   Hash Key: branch_type, branch_name, term_code
+   Hash Key: branch_type, branch_name
+   Hash Key: branch_type
+   Group Key: ()
+   Batches: 1  Memory Usage: 56kB
+   Buffers: shared hit=1
+   ->  Seq Scan on mv_net_sales_branch_term  (cost=0.00..1.08 rows=8 width=64) (actual time=0.005..0.006 rows=8.00 loops=1)
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.362 ms
+ Execution Time: 0.040 ms
+(13 rows)
+
