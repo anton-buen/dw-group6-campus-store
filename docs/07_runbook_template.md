@@ -74,3 +74,11 @@ psql -d campus_store -c "ANALYZE;" -c "REFRESH MATERIALIZED VIEW mart.mv_net_sal
 1. **Who looks first:** The **Data Steward** checks `audit.dq_test_results`, queries `rej.rej_sales` grouped by `reject_reason`, and runs `psql -d campus_store -f sql/04_tests/03_freshness_alert.sql`.
 2. **When to continue:** Isolated bad source rows (math mismatch, invalid date, unknown code) are automatically quarantined in `rej.rej_sales`; valid rows load normally.
 3. **When to stop:** Duplicate `(receipt_no, line_no)` keys in `mart.fct_sales`, unresolved surrogate keys, an unexplained audit difference, or a branch feed stale by >2 days. Pause the MV/dashboard refresh, notify the **ETL Engineer** and **Store Manager**, and re-run after receiving a clean source re-extract.
+
+## ETL Engineer Sign-Off
+
+- **Owner:** Marc Stephen Pangan (ETL Engineer)
+- **Clean Staging & Intermediate Layers:** Verified 1:1 row parity from `src.*` into `stg.stg_*` (`sql/01_staging/01_stage_source.sql`) and deterministic deduplication, currency/timestamp standardization, and math-check quarantine into `rej.rej_sales` (`sql/02_intermediate/*`).
+- **Surrogate Key Resolution:** Verified integer surrogate keys across all star and shared dimensions (`sql/03_marts/01_load_dimensions.sql`, `02_load_fct_sales.sql`), with `-1` unknown-member rows in `mart.dim_customer` and `shared.dim_term` guaranteeing zero orphaned foreign keys.
+- **Incremental Watermark & LSN Tracking:** Verified high-water mark ingestion in `audit.etl_watermark` (`sql/05_cdc/01_watermark_load.sql`), LSN-ordered `I`/`U`/`D` change-log processing with persistent tombstones in `audit.deleted_sales_keys` (`sql/05_cdc/02_change_log_load.sql`), SCD Type 2 price versioning (`sql/05_cdc/03_scd2_product_price.sql`), and `order_channel` schema evolution (`sql/05_cdc/04_late_data_and_new_column.sql`).
+- **Idempotent Rerun & Backfill Verification:** Executed `sql/05_cdc/05_rerun_and_backfill.sql` back-to-back after loading `source/06_reextract_2026-03-17.sql`, confirming voided sales remain deleted, single-day backfills do not alter other dates, and `mart.v_net_sales` stays locked at **9,359 rows** and **PHP 1,541,459.50**.
