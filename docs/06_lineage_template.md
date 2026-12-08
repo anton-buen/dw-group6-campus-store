@@ -1,4 +1,4 @@
-﻿# Lineage: From Source Files to the Dashboard
+# Lineage: From Source Files to the Dashboard
 
 ## End-to-End Pipeline Diagram
 
@@ -118,21 +118,9 @@ flowchart LR
 | Governed net sales metric | Documented |
 | Branch-level Row-Level Security | Verified through branch-manager login tests |
 
-**Data Steward - Althea Kate Fian  
-**Review Date:** November 29, 2026  
-**Review Scope:** Lineage documentation, transformation traceability, audit references, and branch-level data access verification.
-
-The Data Steward reviewed the documented pipeline, transformation trace, audit references, and branch-level access test results. The lineage documentation reflects the pipeline structure and the verification evidence available during the review.
-
-## Data Steward Review and Sign-Off
-
-**Role:** Data Steward - Althea Kate Fian
-
-**Review Scope:** Source-to-mart lineage, data-quality and reject handling, audit and reconciliation records, governed net-sales metric, and branch-level row security.
-
-**Review Summary:** The documented lineage represents the warehouse loading and transformation processes implemented in the project. Data-quality checks, reject handling, audit records, incremental loading, backfill, and the governed net-sales metric were reviewed against the implemented scripts and available execution evidence. Branch-level row security was also verified using direct logins for BKS-MAIN and CNT-CARP.
-
-**Status:** Reviewed against the implemented pipeline and available execution evidence.
-
-**Limitations:** This review covers the implemented warehouse pipeline and the available local execution evidence. It does not certify production deployment or continuous operational monitoring.
-
+* **Role:** Data Steward — Althea Kate Fian
+* **Review Date:** November 29, 2026
+* **Review Scope:** Source-to-mart lineage, data-quality and reject handling, audit and reconciliation records, governed net-sales metric, and branch-level row security.
+* **Review Summary:** The documented lineage represents the warehouse loading and transformation processes implemented in the project. Data-quality checks, reject handling, audit records, incremental loading, backfill, and the governed net-sales metric were reviewed against the implemented scripts and available execution evidence. Branch-level row security was also verified using direct logins for `BKS-MAIN` and `CNT-CARP`.
+* **Status:** Reviewed against the implemented pipeline and available execution evidence.
+* **Limitations:** This review covers the implemented warehouse pipeline and the available local execution evidence. It does not certify production deployment or continuous operational monitoring.

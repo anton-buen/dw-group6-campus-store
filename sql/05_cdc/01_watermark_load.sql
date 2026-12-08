@@ -11,7 +11,7 @@
 BEGIN;
 
 -- 0. Ensure schema evolution & tombstone tables exist safely across any run order
-ALTER TABLE src.sales       ADD COLUMN IF NOT EXISTS order_channel text;
+-- Leave src.sales unaltered here; source/05_late_sales_and_new_column_may19.sql adds order_channel in Task 3
 ALTER TABLE stg.stg_sales   ADD COLUMN IF NOT EXISTS order_channel text;
 ALTER TABLE rej.rej_sales   ADD COLUMN IF NOT EXISTS order_channel text;
 ALTER TABLE mart.fct_sales  ADD COLUMN IF NOT EXISTS order_channel text NOT NULL DEFAULT 'UNKNOWN';
@@ -91,7 +91,7 @@ WITH parsed AS (
         s.line_total                                                  AS raw_line_total,
         s.payment_method                                              AS raw_payment_method,
         s.updated_at                                                  AS raw_updated_at,
-        s.order_channel                                               AS raw_order_channel,
+        (to_jsonb(s)->>'order_channel')                               AS raw_order_channel,
 
         TRIM(s.receipt_no)                                            AS receipt_no,
         CASE WHEN TRIM(s.line_no) ~ '^[1-9][0-9]*$'
@@ -111,7 +111,7 @@ WITH parsed AS (
         CASE WHEN REPLACE(REPLACE(REPLACE(TRIM(s.line_total), 'PHP', ''), ',', ''), ' ', '') ~ '^-?[0-9]+(\.[0-9]+)?$'
              THEN REPLACE(REPLACE(REPLACE(TRIM(s.line_total), 'PHP', ''), ',', ''), ' ', '')::numeric(12,2) END AS line_amount,
         UPPER(TRIM(s.payment_method))                                 AS payment_method,
-        COALESCE(NULLIF(UPPER(TRIM(s.order_channel)), ''), 'UNKNOWN') AS order_channel,
+        COALESCE(NULLIF(UPPER(TRIM(to_jsonb(s)->>'order_channel')), ''), 'UNKNOWN') AS order_channel,
         s.updated_at::timestamp                                       AS source_updated_at
     FROM tmp_delta_ranked s
     WHERE s.rn = 1

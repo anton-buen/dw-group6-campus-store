@@ -68,4 +68,28 @@ When duplicate rows share the same natural key (`receipt_no + line_no` in sales,
 
 ### ADR-006: Schema Additions Beyond Starter DDL
 **Status:** Accepted. **Decided by:** Data Architect.
-We added `order_channel text NOT NULL DEFAULT 'UNKNOWN'` to `mart.fct_sales` (and `text` to `stg.stg_sales` and `rej.rej_sales`), created `audit.etl_watermark` and `audit.deleted_sales_keys` to guarantee idempotent watermark/change-log/rerun loads, and created `int.int_sales_dedup_removed` so `02_audit_totals.sql` reconciles every source row to zero unexplained difference.
+Beyond the starter tables in `sql/00_setup/02_star_schema.sql`, we added:
+* `order_channel text NOT NULL DEFAULT 'UNKNOWN'` to `mart.fct_sales` (and `text` to `stg.stg_sales` and `rej.rej_sales`) to support the May 18 POS upgrade non-destructively.
+* Audit & operational control tables in `audit`: `audit.watermarks` (staging watermark & change-log LSN), `audit.etl_watermark` (fact-sales high-water mark), `audit.deleted_sales_keys` (delete tombstones), `audit.dq_test_results` (DQ test runs), `audit.alert` (branch freshness alerts), and `audit.branch_manager_map` (dynamic RLS mapping).
+* Intermediate reconciliation table `int.int_sales_dedup_removed` so `02_audit_totals.sql` accounts for every source row and peso with zero unexplained difference.
+* Semantic and performance objects in `mart`: `mart.v_net_sales` (`security_invoker = true`) as the single governed net-sales definition, and `mart.mv_net_sales_branch_term` to accelerate Q1 branch-and-term rollup queries.
+
+---
+
+## Data Architect Sign-Off & Bus Matrix
+
+* **Signed Off By:** Antonio III B. Buenafe — Data Architect
+* **Date:** 2026-12-08
+* **Status:** Verified against `main` baseline (`9,359` rows / `₱1,541,459.50` net sales in `mart.v_net_sales`)
+
+### 1. Architectural Confirmations
+* **Fact Grain (`mart.fct_sales`):** Confirmed at **1 row per item sold per receipt**, uniquely identified by the natural composite key `(receipt_no, line_no)`.
+* **Conformed Shared Dimensions (`shared.*`):** Confirmed `shared.dim_date`, `shared.dim_term`, `shared.dim_student`, `shared.dim_program`, and `shared.dim_college` (standardized to **5 conformed colleges**: `CCS`, `CoE`, `CBA`, `CAL`, `CoS`), with clean linkage from `mart.dim_customer` to `shared.dim_student`.
+* **Unknown Member Handling:** Confirmed `-1` surrogate key rows exist in `mart.dim_customer` and `shared.dim_term` to prevent dropped fact rows on unresolved lookups.
+* **SCD Type 2 Price History (`mart.dim_product`):** Confirmed historical price tracking via `valid_from`, `valid_to`, and `is_current`, with point-in-time lookups (`sold_at >= valid_from AND sold_at < valid_to`) preserving original transaction prices for both historical and late-arriving sales.
+
+### 2. Enterprise Bus Matrix
+
+| Business Process / Fact Table | Grain | `shared.dim_date` | `shared.dim_term` | `mart.dim_branch` | `mart.dim_product` (SCD2) | `mart.dim_customer` | `shared.dim_student` → `dim_program` → `dim_college` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Campus Store Sales** (`mart.fct_sales`) | 1 row per item sold per receipt (`receipt_no`, `line_no`) | **[X]** | **[X]** | **[X]** | **[X]** | **[X]** | **[X]** *(via `dim_customer`)* |

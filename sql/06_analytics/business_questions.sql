@@ -52,7 +52,7 @@ END;
 $$;
 
 -- Q1: Net sales per branch type, branch, and term (ROLLUP + subtotal check)
-\o 'evidence\\session2_q1_explain.txt'
+\o 'evidence/session2_q1_explain.txt'
 \echo 'Q1: Net sales per branch type, branch, and term (ROLLUP)'
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT
@@ -120,7 +120,7 @@ FROM totals
 CROSS JOIN metric;
 
 -- Q2: Net sales by product category and customer type (CUBE + subtotal check)
-\o 'evidence\\session2_q2_explain.txt'
+\o 'evidence/session2_q2_explain.txt'
 \echo 'Q2: Net sales by product category and customer type (CUBE)'
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT
@@ -184,7 +184,7 @@ FROM totals
 CROSS JOIN metric;
 
 -- Q3: Top 5 products of each branch in each term, by net sales
-\o 'evidence\\session2_q3_explain.txt'
+\o 'evidence/session2_q3_explain.txt'
 \echo 'Q3: Top 5 products of each branch in each term by net sales'
 EXPLAIN (ANALYZE, BUFFERS)
 WITH ranked AS (
@@ -265,7 +265,7 @@ CROSS JOIN metric
 GROUP BY metric.metric_total;
 
 -- Q4a: Monthly net sales per branch, MoM change (LAG), and term running total
-\o 'evidence\\session2_q4a_explain.txt'
+\o 'evidence/session2_q4a_explain.txt'
 \echo 'Q4a: Monthly sales, month-over-month change, and term running total'
 EXPLAIN (ANALYZE, BUFFERS)
 WITH monthly AS (
@@ -357,7 +357,7 @@ CROSS JOIN metric
 GROUP BY metric.metric_total;
 
 -- Q4b: Canteens 7-day moving average of daily net sales (latest 14 days shown)
-\o 'evidence\\session2_q4b_explain.txt'
+\o 'evidence/session2_q4b_explain.txt'
 \echo 'Q4b: Canteen daily net sales and 7-day moving average'
 EXPLAIN (ANALYZE, BUFFERS)
 WITH canteens AS (
@@ -489,7 +489,7 @@ CROSS JOIN metric
 GROUP BY metric.metric_total;
 
 -- Q5a: Canteen average daily net sales — exam weeks vs other weeks
-\o 'evidence\\session2_q5a_explain.txt'
+\o 'evidence/session2_q5a_explain.txt'
 \echo 'Q5a: Canteen average daily net sales in exam and regular weeks'
 EXPLAIN (ANALYZE, BUFFERS)
 WITH daily_canteen AS (
@@ -564,7 +564,7 @@ CROSS JOIN metric
 GROUP BY metric.metric_total;
 
 -- Q5b: Student spend per buyer by college (joined via shared dimensions)
-\o 'evidence\\session2_q5b_explain.txt'
+\o 'evidence/session2_q5b_explain.txt'
 \echo 'Q5b: Student spend per buyer by college'
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT
@@ -633,7 +633,7 @@ CROSS JOIN metric
 GROUP BY metric.metric_total;
 
 -- Q6: Price-changed products — units sold & net sales at old vs new price
-\o 'evidence\\session2_q6_explain.txt'
+\o 'evidence/session2_q6_explain.txt'
 \echo 'Q6: Units and net sales for products with a price change'
 EXPLAIN (ANALYZE, BUFFERS)
 WITH changed_products AS (
@@ -709,7 +709,7 @@ FROM changed_product_sales
 CROSS JOIN metric;
 
 -- EVIDENCE 2.12: Query Plan Optimization via Materialized Summary Table
-\o 'evidence\\session2_plan_before.txt'
+\o 'evidence/session2_plan_before.txt'
 \echo 'Q1 baseline plan: fact-backed governed metric'
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT b.branch_type, b.branch_name, t.term_code, SUM(v.net_sales) AS net_sales
@@ -733,7 +733,7 @@ GROUP BY b.branch_type, b.branch_name, t.term_code;
 REFRESH MATERIALIZED VIEW mart.mv_net_sales_branch_term;
 ANALYZE mart.mv_net_sales_branch_term;
 
-\o 'evidence\\session2_plan_after.txt'
+\o 'evidence/session2_plan_after.txt'
 \echo 'Q1 optimized plan: refreshed branch-term summary'
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT branch_type, branch_name, term_code, SUM(net_sales) AS net_sales
