@@ -1,0 +1,21 @@
+psql : NOTICE:  drop cascades to 2 other objects
+At line:1 char:1
++ psql -U postgres -d campus_store -v ON_ERROR_STOP=1 -c "DROP TABLE ma ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (NOTICE:  drop c...2 other objects:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+DETAIL:  drop cascades to view mart.v_net_sales
+drop cascades to materialized view mart.mv_net_sales_branch_term
+DROP TABLE
+ object_type | object_name
+-------------+-------------
+(0 rows)
+
+ policyname | roles | cmd
+------------+-------+-----
+(0 rows)
+
+ grantee | privilege_type
+---------+----------------
+(0 rows)

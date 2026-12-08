@@ -1,0 +1,32 @@
+ fact_rows
+-----------
+      9359
+(1 row)
+
+ governed_net_sales
+--------------------
+         1541459.50
+(1 row)
+
+    object_type    |       object_name
+-------------------+--------------------------
+ materialized view | mv_net_sales_branch_term
+ view              | v_net_sales
+(2 rows)
+
+        policyname         |         roles         |  cmd
+---------------------------+-----------------------+--------
+ rls_fct_sales_branch_only | {role_branch_manager} | SELECT
+(1 row)
+
+       grantee       | privilege_type
+---------------------+----------------
+ postgres            | DELETE
+ postgres            | INSERT
+ postgres            | REFERENCES
+ postgres            | SELECT
+ postgres            | TRIGGER
+ postgres            | TRUNCATE
+ postgres            | UPDATE
+ role_branch_manager | SELECT
+(8 rows)

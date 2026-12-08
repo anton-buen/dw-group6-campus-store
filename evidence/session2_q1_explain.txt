@@ -1,0 +1,32 @@
+                                                            QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------
+ MixedAggregate  (cost=2.18..672.42 rows=23 width=88) (actual time=10.919..10.926 rows=15.00 loops=1)
+   Hash Key: b.branch_type, b.branch_name, t.term_code
+   Hash Key: b.branch_type, b.branch_name
+   Hash Key: b.branch_type
+   Group Key: ()
+   Batches: 1  Memory Usage: 56kB
+   Buffers: shared hit=173
+   ->  Hash Join  (cost=2.18..438.16 rows=9359 width=88) (actual time=0.065..5.191 rows=9359.00 loops=1)
+         Hash Cond: (f.term_key = t.term_key)
+         Buffers: shared hit=173
+         ->  Hash Join  (cost=1.09..386.47 rows=9359 width=85) (actual time=0.037..3.765 rows=9359.00 loops=1)
+               Hash Cond: (f.branch_key = b.branch_key)
+               Buffers: shared hit=172
+               ->  Seq Scan on fct_sales f  (cost=0.00..334.78 rows=9359 width=40) (actual time=0.016..2.281 rows=9359.00 loops=1)
+                     Buffers: shared hit=171
+               ->  Hash  (cost=1.04..1.04 rows=4 width=53) (actual time=0.011..0.012 rows=4.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on dim_branch b  (cost=0.00..1.04 rows=4 width=53) (actual time=0.004..0.005 rows=4.00 loops=1)
+                           Buffers: shared hit=1
+         ->  Hash  (cost=1.04..1.04 rows=4 width=11) (actual time=0.021..0.021 rows=4.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on dim_term t  (cost=0.00..1.04 rows=4 width=11) (actual time=0.013..0.013 rows=4.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=316
+ Planning Time: 5.302 ms
+ Execution Time: 11.056 ms
+(29 rows)
