@@ -1,0 +1,16 @@
+                                                         QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------
+ MixedAggregate  (cost=0.00..1.42 rows=11 width=88) (actual time=0.024..0.029 rows=15.00 loops=1)
+   Hash Key: branch_type, branch_name, term_code
+   Hash Key: branch_type, branch_name
+   Hash Key: branch_type
+   Group Key: ()
+   Batches: 1  Memory Usage: 56kB
+   Buffers: shared hit=1
+   ->  Seq Scan on mv_net_sales_branch_term  (cost=0.00..1.08 rows=8 width=64) (actual time=0.008..0.009 rows=8.00 loops=1)
+         Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.539 ms
+ Execution Time: 0.048 ms
+(13 rows)

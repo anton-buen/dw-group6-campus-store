@@ -1,0 +1,32 @@
+                                                             QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------
+ MixedAggregate  (cost=4.72..579.95 rows=36 width=48) (actual time=8.897..8.907 rows=36.00 loops=1)
+   Hash Key: p.category, c.customer_type
+   Hash Key: p.category
+   Hash Key: c.customer_type
+   Group Key: ()
+   Batches: 1  Memory Usage: 64kB
+   Buffers: shared hit=173
+   ->  Hash Join  (cost=4.72..392.32 rows=9359 width=48) (actual time=0.060..4.223 rows=9359.00 loops=1)
+         Hash Cond: (f.customer_key = c.customer_key)
+         Buffers: shared hit=173
+         ->  Hash Join  (cost=2.01..363.68 rows=9359 width=45) (actual time=0.027..2.843 rows=9359.00 loops=1)
+               Hash Cond: (f.product_key = p.product_key)
+               Buffers: shared hit=172
+               ->  Seq Scan on fct_sales f  (cost=0.00..334.78 rows=9359 width=40) (actual time=0.007..1.375 rows=9359.00 loops=1)
+                     Buffers: shared hit=171
+               ->  Hash  (cost=1.45..1.45 rows=45 width=13) (actual time=0.015..0.015 rows=45.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on dim_product p  (cost=0.00..1.45 rows=45 width=13) (actual time=0.005..0.009 rows=45.00 loops=1)
+                           Buffers: shared hit=1
+         ->  Hash  (cost=1.76..1.76 rows=76 width=11) (actual time=0.026..0.026 rows=76.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 12kB
+               Buffers: shared hit=1
+               ->  Seq Scan on dim_customer c  (cost=0.00..1.76 rows=76 width=11) (actual time=0.010..0.016 rows=76.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=100 read=2
+ Planning Time: 3.593 ms
+ Execution Time: 8.942 ms
+(29 rows)

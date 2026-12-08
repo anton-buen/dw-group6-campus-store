@@ -32,7 +32,7 @@
       "name": "Net Sales by Branch and Term",
       "type": "bar",
       "layout": { "x": 12, "y": 0, "width": 12, "height": 6 },
-      "query_sql": "SELECT\n    b.branch_name,\n    t.term_code,\n    SUM(v.net_sales) AS net_sales\nFROM mart.v_net_sales v\nJOIN mart.dim_branch b ON v.branch_key = b.branch_key\nJOIN shared.dim_term t ON v.term_key = t.term_key\nGROUP BY b.branch_name, t.term_code\nORDER BY b.branch_name, t.term_code;",
+      "query_sql": "SELECT\n    branch_name,\n    term_code,\n    net_sales\nFROM mart.mv_net_sales_branch_term\nORDER BY branch_name, term_code;",
       "visualization": {
         "dimensions": ["branch_name", "term_code"],
         "metric": "net_sales"

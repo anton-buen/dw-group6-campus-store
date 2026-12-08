@@ -1,0 +1,54 @@
+                                                                           QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=578.54..595.30 rows=192 width=151) (actual time=8.557..8.585 rows=40.00 loops=1)
+   Window: w2 AS (PARTITION BY b.branch_name ORDER BY d.year_month)
+   Storage: Memory  Maximum Storage: 17kB
+   Buffers: shared hit=177
+   ->  Incremental Sort  (cost=578.54..591.46 rows=192 width=119) (actual time=8.553..8.556 rows=40.00 loops=1)
+         Sort Key: b.branch_name, d.year_month
+         Presorted Key: b.branch_name
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+         Buffers: shared hit=177
+         ->  WindowAgg  (cost=578.50..582.82 rows=192 width=119) (actual time=8.504..8.532 rows=40.00 loops=1)
+               Window: w1 AS (PARTITION BY b.branch_name, t.term_code ORDER BY d.year_month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+               Storage: Memory  Maximum Storage: 17kB
+               Buffers: shared hit=177
+               ->  Sort  (cost=578.50..578.98 rows=192 width=87) (actual time=8.499..8.502 rows=40.00 loops=1)
+                     Sort Key: b.branch_name, t.term_code, d.year_month
+                     Sort Method: quicksort  Memory: 28kB
+                     Buffers: shared hit=177
+                     ->  HashAggregate  (cost=568.82..571.22 rows=192 width=87) (actual time=8.441..8.452 rows=40.00 loops=1)
+                           Group Key: b.branch_name, t.term_code, d.year_month
+                           Batches: 1  Memory Usage: 48kB
+                           Buffers: shared hit=177
+                           ->  Hash Join  (cost=14.39..405.04 rows=9359 width=65) (actual time=0.132..5.571 rows=9359.00 loops=1)
+                                 Hash Cond: (f.term_key = t.term_key)
+                                 Buffers: shared hit=177
+                                 ->  Hash Join  (cost=13.30..353.35 rows=9359 width=62) (actual time=0.113..4.143 rows=9359.00 loops=1)
+                                       Hash Cond: (f.date_key = d.date_key)
+                                       Buffers: shared hit=176
+                                       ->  Hash Join  (cost=1.09..316.28 rows=9359 width=58) (actual time=0.019..2.487 rows=9359.00 loops=1)
+                                             Hash Cond: (f.branch_key = b.branch_key)
+                                             Buffers: shared hit=172
+                                             ->  Seq Scan on fct_sales f  (cost=0.00..264.59 rows=9359 width=22) (actual time=0.006..0.412 rows=9359.00 loops=1)
+                                                   Buffers: shared hit=171
+                                             ->  Hash  (cost=1.04..1.04 rows=4 width=44) (actual time=0.009..0.009 rows=4.00 loops=1)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                   Buffers: shared hit=1
+                                                   ->  Seq Scan on dim_branch b  (cost=0.00..1.04 rows=4 width=44) (actual time=0.005..0.005 rows=4.00 loops=1)
+                                                         Buffers: shared hit=1
+                                       ->  Hash  (cost=7.65..7.65 rows=365 width=12) (actual time=0.089..0.090 rows=365.00 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 24kB
+                                             Buffers: shared hit=4
+                                             ->  Seq Scan on dim_date d  (cost=0.00..7.65 rows=365 width=12) (actual time=0.006..0.049 rows=365.00 loops=1)
+                                                   Buffers: shared hit=4
+                                 ->  Hash  (cost=1.04..1.04 rows=4 width=11) (actual time=0.015..0.015 rows=4.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on dim_term t  (cost=0.00..1.04 rows=4 width=11) (actual time=0.011..0.012 rows=4.00 loops=1)
+                                             Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=68 read=1
+ Planning Time: 2.119 ms
+ Execution Time: 8.648 ms
+(51 rows)

@@ -1,0 +1,39 @@
+                                                                QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=402.56..402.67 rows=42 width=119) (actual time=3.820..3.821 rows=6.00 loops=1)
+   Sort Key: p.product_code, p.valid_from
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=176
+   ->  HashAggregate  (cost=400.91..401.43 rows=42 width=119) (actual time=3.800..3.803 rows=6.00 loops=1)
+         Group Key: p.product_code, p.valid_from
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=173
+         ->  Hash Join  (cost=4.39..322.91 rows=3120 width=61) (actual time=0.071..3.460 rows=1302.00 loops=1)
+               Hash Cond: (p.product_code = dim_product.product_code)
+               Buffers: shared hit=173
+               ->  Hash Join  (cost=2.01..293.48 rows=9359 width=61) (actual time=0.035..2.709 rows=9359.00 loops=1)
+                     Hash Cond: (f.product_key = p.product_key)
+                     Buffers: shared hit=172
+                     ->  Seq Scan on fct_sales f  (cost=0.00..264.59 rows=9359 width=18) (actual time=0.010..0.381 rows=9359.00 loops=1)
+                           Buffers: shared hit=171
+                     ->  Hash  (cost=1.45..1.45 rows=45 width=51) (actual time=0.023..0.023 rows=45.00 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 12kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_product p  (cost=0.00..1.45 rows=45 width=51) (actual time=0.006..0.012 rows=45.00 loops=1)
+                                 Buffers: shared hit=1
+               ->  Hash  (cost=2.20..2.20 rows=14 width=8) (actual time=0.025..0.025 rows=3.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  HashAggregate  (cost=1.68..2.20 rows=14 width=8) (actual time=0.019..0.021 rows=3.00 loops=1)
+                           Group Key: dim_product.product_code
+                           Filter: (count(*) > 1)
+                           Batches: 1  Memory Usage: 32kB
+                           Rows Removed by Filter: 39
+                           Buffers: shared hit=1
+                           ->  Seq Scan on dim_product  (cost=0.00..1.45 rows=45 width=8) (actual time=0.005..0.006 rows=45.00 loops=1)
+                                 Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=30
+ Planning Time: 0.273 ms
+ Execution Time: 3.876 ms
+(36 rows)

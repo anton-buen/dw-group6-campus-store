@@ -1,0 +1,69 @@
+                                                                                             QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Subquery Scan on moving  (cost=805.24..845.09 rows=519 width=108) (actual time=7.487..7.912 rows=14.00 loops=1)
+   Buffers: shared hit=353 read=1
+   ->  WindowAgg  (cost=805.24..839.90 rows=519 width=116) (actual time=7.486..7.910 rows=14.00 loops=1)
+         Window: w2 AS (PARTITION BY dim_branch.branch_name ORDER BY d.full_date ROWS BETWEEN '6'::bigint PRECEDING AND CURRENT ROW)
+         Filter: ((row_number() OVER w1) <= 7)
+         Rows Removed by Filter: 564
+         Storage: Memory  Maximum Storage: 17kB
+         Buffers: shared hit=353 read=1
+         ->  Incremental Sort  (cost=805.18..829.52 rows=519 width=84) (actual time=7.216..7.402 rows=578.00 loops=1)
+               Sort Key: dim_branch.branch_name, d.full_date
+               Presorted Key: dim_branch.branch_name
+               Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 29kB  Peak Memory: 29kB
+               Pre-sorted Groups: 2  Sort Method: quicksort  Average Memory: 43kB  Peak Memory: 43kB
+               Buffers: shared hit=353 read=1
+               ->  WindowAgg  (cost=805.11..815.47 rows=519 width=84) (actual time=7.020..7.170 rows=578.00 loops=1)
+                     Window: w1 AS (PARTITION BY dim_branch.branch_name ORDER BY d.full_date ROWS UNBOUNDED PRECEDING)
+                     Run Condition: (row_number() OVER w1 <= 7)
+                     Storage: Memory  Maximum Storage: 39kB
+                     Buffers: shared hit=350 read=1
+                     ->  Sort  (cost=805.09..806.38 rows=519 width=76) (actual time=7.016..7.040 rows=578.00 loops=1)
+                           Sort Key: dim_branch.branch_name, d.full_date DESC
+                           Sort Method: quicksort  Memory: 63kB
+                           Buffers: shared hit=350 read=1
+                           ->  HashAggregate  (cost=775.19..781.68 rows=519 width=76) (actual time=6.600..6.713 rows=578.00 loops=1)
+                                 Group Key: dim_branch.branch_name, d.full_date
+                                 Batches: 1  Memory Usage: 353kB
+                                 Buffers: shared hit=350 read=1
+                                 ->  Hash Right Join  (cost=361.14..771.30 rows=519 width=76) (actual time=2.629..5.252 rows=5683.00 loops=1)
+                                       Hash Cond: ((f.branch_key = dim_branch.branch_key) AND (f.date_key = d.date_key))
+                                       Buffers: shared hit=350 read=1
+                                       ->  Seq Scan on fct_sales f  (cost=0.00..334.78 rows=9359 width=40) (actual time=0.006..1.335 rows=9359.00 loops=1)
+                                             Buffers: shared hit=171
+                                       ->  Hash  (cost=359.92..359.92 rows=81 width=52) (actual time=2.615..2.616 rows=578.00 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 56kB
+                                             Buffers: shared hit=179 read=1
+                                             ->  Nested Loop  (cost=348.60..359.92 rows=81 width=52) (actual time=2.356..2.527 rows=578.00 loops=1)
+                                                   Buffers: shared hit=179 read=1
+                                                   ->  Nested Loop  (cost=348.60..357.84 rows=41 width=8) (actual time=2.344..2.399 rows=289.00 loops=1)
+                                                         Buffers: shared hit=178 read=1
+                                                         ->  Aggregate  (cost=348.45..348.46 rows=1 width=8) (actual time=2.286..2.287 rows=1.00 loops=1)
+                                                               Buffers: shared hit=175
+                                                               ->  Hash Join  (cost=12.21..301.66 rows=9359 width=4) (actual time=0.082..1.779 rows=9359.00 loops=1)
+                                                                     Hash Cond: (f_1.date_key = d_1.date_key)
+                                                                     Buffers: shared hit=175
+                                                                     ->  Seq Scan on fct_sales f_1  (cost=0.00..264.59 rows=9359 width=4) (actual time=0.011..0.382 rows=9359.00 loops=1)
+                                                                           Buffers: shared hit=171
+                                                                     ->  Hash  (cost=7.65..7.65 rows=365 width=8) (actual time=0.069..0.069 rows=365.00 loops=1)
+                                                                           Buckets: 1024  Batches: 1  Memory Usage: 23kB
+                                                                           Buffers: shared hit=4
+                                                                           ->  Seq Scan on dim_date d_1  (cost=0.00..7.65 rows=365 width=8) (actual time=0.007..0.034 rows=365.00 loops=1)
+                                                                                 Buffers: shared hit=4
+                                                         ->  Index Scan using dim_date_full_date_key on dim_date d  (cost=0.15..8.97 rows=41 width=8) (actual time=0.056..0.086 rows=289.00 loops=1)
+                                                               Index Cond: ((full_date >= (min(d_1.full_date))) AND (full_date <= (max(d_1.full_date))))
+                                                               Index Searches: 1
+                                                               Buffers: shared hit=3 read=1
+                                                   ->  Materialize  (cost=0.00..1.06 rows=2 width=44) (actual time=0.000..0.000 rows=2.00 loops=289)
+                                                         Storage: Memory  Maximum Storage: 17kB
+                                                         Buffers: shared hit=1
+                                                         ->  Seq Scan on dim_branch  (cost=0.00..1.05 rows=2 width=44) (actual time=0.008..0.009 rows=2.00 loops=1)
+                                                               Filter: (branch_type = 'CANTEEN'::text)
+                                                               Rows Removed by Filter: 2
+                                                               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=33
+ Planning Time: 0.661 ms
+ Execution Time: 8.068 ms
+(66 rows)
