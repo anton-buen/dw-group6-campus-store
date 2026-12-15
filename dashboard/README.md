@@ -18,7 +18,7 @@ The dashboard contains four analytical charts and two KPI cards:
 5. KPI - Total Net Sales
 6. KPI - Fact Lines
 
-All sales amounts use the governed `mart.v_net_sales.net_sales` metric. The branch-and-term chart reads the refreshed `mart.mv_net_sales_branch_term` summary, which is built from that metric; the monthly trend reads the governed view because the summary has no date grain. The dashboard's total is ₱1,541,459.50 across 9,359 fact lines. Queries and chart settings are recorded in `dashboard_spec.json`.
+All sales amounts use the governed `mart.v_net_sales.net_sales` metric. The branch-and-term chart reads the refreshed `mart.mv_net_sales_branch_term` summary, which is built from that metric; the monthly trend reads the governed view because the summary has no date grain. The dashboard's total is ₱1,541,594.50 across 9,359 fact lines. Queries and chart settings are recorded in `dashboard_spec.json`.
 
 ## Reconstructing in Metabase
 

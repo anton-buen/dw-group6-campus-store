@@ -1,16 +1,16 @@
 ANALYZE
 REFRESH MATERIALIZED VIEW
- rows | net_sales
+ rows | net_sales  
 ------+------------
- 9359 | 1541459.50
+ 9359 | 1541594.50
 (1 row)
 
-        policyname         |         roles         |  cmd
+        policyname         |         roles         |  cmd   
 ---------------------------+-----------------------+--------
  rls_fct_sales_branch_only | {role_branch_manager} | SELECT
 (1 row)
 
-       grantee       | privilege_type
+       grantee       | privilege_type 
 ---------------------+----------------
  postgres            | DELETE
  postgres            | INSERT
@@ -21,3 +21,4 @@ REFRESH MATERIALIZED VIEW
  postgres            | UPDATE
  role_branch_manager | SELECT
 (8 rows)
+

@@ -230,6 +230,7 @@ WITH upserted AS (
         sold_at           = EXCLUDED.sold_at,
         source_updated_at = EXCLUDED.source_updated_at,
         loaded_at         = now()
+    WHERE EXCLUDED.source_updated_at >= mart.fct_sales.source_updated_at
     RETURNING (xmax = 0) AS is_insert
 )
 SELECT

@@ -79,8 +79,8 @@ Beyond the starter tables in `sql/00_setup/02_star_schema.sql`, we added:
 ## Data Architect Sign-Off & Bus Matrix
 
 * **Signed Off By:** Antonio III B. Buenafe — Data Architect
-* **Date:** 2026-12-08
-* **Status:** Verified against `main` baseline (`9,359` rows / `₱1,541,459.50` net sales in `mart.v_net_sales`)
+* **Date:** 2026-12-15
+* **Status:** Verified against `main` baseline (`9,359` rows / `₱1,541,594.50` net sales in `mart.v_net_sales`)
 
 ### 1. Architectural Confirmations
 * **Fact Grain (`mart.fct_sales`):** Confirmed at **1 row per item sold per receipt**, uniquely identified by the natural composite key `(receipt_no, line_no)`.

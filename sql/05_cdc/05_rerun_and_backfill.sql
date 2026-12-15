@@ -1,14 +1,6 @@
 -- SESSION 2, task 4: Rerun and backfill                        Lead: ETL Engineer + Data Steward
--- a) RERUN. Run your whole load again from the start of the source. Totals must not change.
---    Check the rows that the change log deleted: did they come back?
--- b) BACKFILL. Run source/06_reextract_2026-03-17.sql. It re-sends ONE past day for all branches.
---    Most rows are already loaded; one branch's rows are new. Load the day. Then load it again.
---
--- Evidence: totals before the rerun and after it (equal); totals for 2026-03-17 before the
--- backfill, after it, and after loading it a second time; totals of every other day unchanged.
 \set ON_ERROR_STOP on
 
--- Ensure tombstone and schema-evolved columns exist
 ALTER TABLE src.sales       ADD COLUMN IF NOT EXISTS order_channel text;
 ALTER TABLE stg.stg_sales   ADD COLUMN IF NOT EXISTS order_channel text;
 ALTER TABLE rej.rej_sales   ADD COLUMN IF NOT EXISTS order_channel text;
@@ -23,7 +15,18 @@ CREATE TABLE IF NOT EXISTS audit.deleted_sales_keys (
     PRIMARY KEY (receipt_no, line_no)
 );
 
--- PART A: FULL RERUN FROM SOURCE (must preserve totals & keep deletes gone)
+CREATE TABLE IF NOT EXISTS audit.updated_sales_keys (
+    receipt_no      text NOT NULL,
+    line_no         integer NOT NULL,
+    updated_lsn     bigint NOT NULL,
+    updated_at      timestamp NOT NULL,
+    recorded_at     timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (receipt_no, line_no)
+);
+
+-- PART A: FULL RERUN FROM SOURCE (must preserve totals, keep deletes gone & newest updates intact)
+DROP TABLE IF EXISTS tmp_before_rerun_totals, tmp_rerun_ranked, tmp_rerun_eval, tmp_mar17_before, tmp_other_days_before, tmp_mar17_after_load1, tmp_mar17_after_load2;
+
 CREATE TEMP TABLE tmp_before_rerun_totals AS
 SELECT
     COUNT(*)         AS fct_rows,
@@ -32,13 +35,11 @@ FROM mart.fct_sales;
 
 BEGIN;
 
--- Re-stage src.sales cleanly
 DROP TABLE IF EXISTS stg.stg_sales;
 CREATE TABLE stg.stg_sales AS
 SELECT *, 'S2_RERUN'::text AS batch_id, now() AS staged_at
 FROM src.sales;
 
--- Deduplicate and clean full src.sales set (excluding rows deleted by change log)
 CREATE TEMP TABLE tmp_rerun_ranked AS
 SELECT
     s.*,
@@ -142,6 +143,13 @@ WHERE s.reject_reason IS NULL
       SELECT 1 FROM audit.deleted_sales_keys del
       WHERE del.receipt_no = s.receipt_no
         AND del.line_no    = s.line_no
+        AND (del.deleted_at IS NULL OR s.source_updated_at <= del.deleted_at)
+  )
+  AND NOT EXISTS (
+      SELECT 1 FROM audit.updated_sales_keys upd
+      WHERE upd.receipt_no = s.receipt_no
+        AND upd.line_no    = s.line_no
+        AND s.source_updated_at < upd.updated_at
   )
 ON CONFLICT (receipt_no, line_no) DO UPDATE
 SET date_key          = EXCLUDED.date_key,
@@ -158,7 +166,8 @@ SET date_key          = EXCLUDED.date_key,
     line_amount       = EXCLUDED.line_amount,
     sold_at           = EXCLUDED.sold_at,
     source_updated_at = EXCLUDED.source_updated_at,
-    loaded_at         = now();
+    loaded_at         = now()
+WHERE EXCLUDED.source_updated_at >= mart.fct_sales.source_updated_at;
 
 COMMIT;
 
@@ -187,6 +196,20 @@ LEFT JOIN mart.fct_sales f
  AND d.line_no    = f.line_no
 ORDER BY d.deleted_lsn;
 
+-- Verify change-log updated rows kept their newer values over older src.sales rows
+SELECT
+    u.receipt_no,
+    u.line_no,
+    u.updated_lsn,
+    f.quantity,
+    f.line_amount,
+    f.source_updated_at
+FROM audit.updated_sales_keys u
+JOIN mart.fct_sales f
+  ON u.receipt_no = f.receipt_no
+ AND u.line_no    = f.line_no
+ORDER BY u.updated_lsn;
+
 -- PART B: BACKFILL OF 2026-03-17 RE-EXTRACT (applied twice for idempotency)
 CREATE TEMP TABLE tmp_mar17_before AS
 SELECT
@@ -202,7 +225,6 @@ SELECT
 FROM mart.fct_sales
 WHERE sold_at::date <> DATE '2026-03-17';
 
--- Reusable helper block to upsert src.sales_reextract_20260317 idempotently
 CREATE OR REPLACE PROCEDURE int.apply_reextract_20260317()
 LANGUAGE plpgsql
 AS $$
@@ -279,6 +301,13 @@ BEGIN
               SELECT 1 FROM audit.deleted_sales_keys del
               WHERE del.receipt_no = p.receipt_no
                 AND del.line_no    = p.line_no
+                AND (del.deleted_at IS NULL OR p.source_updated_at <= del.deleted_at)
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM audit.updated_sales_keys upd
+              WHERE upd.receipt_no = p.receipt_no
+                AND upd.line_no    = p.line_no
+                AND p.source_updated_at < upd.updated_at
           )
     )
     INSERT INTO mart.fct_sales (
@@ -324,11 +353,11 @@ BEGIN
         line_amount       = EXCLUDED.line_amount,
         sold_at           = EXCLUDED.sold_at,
         source_updated_at = EXCLUDED.source_updated_at,
-        loaded_at         = now();
+        loaded_at         = now()
+    WHERE EXCLUDED.source_updated_at >= mart.fct_sales.source_updated_at;
 END;
 $$;
 
--- Load 1 of 2026-03-17 backfill
 BEGIN;
 CALL int.apply_reextract_20260317();
 COMMIT;
@@ -340,7 +369,6 @@ SELECT
 FROM mart.fct_sales
 WHERE sold_at::date = DATE '2026-03-17';
 
--- Load 2 of 2026-03-17 backfill (proves idempotency on second load)
 BEGIN;
 CALL int.apply_reextract_20260317();
 COMMIT;
@@ -352,14 +380,12 @@ SELECT
 FROM mart.fct_sales
 WHERE sold_at::date = DATE '2026-03-17';
 
--- 2026-03-17 totals: BEFORE, AFTER LOAD 1, AFTER LOAD 2
 SELECT '1_MAR17_BEFORE_BACKFILL' AS step, mar17_rows, mar17_pesos FROM tmp_mar17_before
 UNION ALL
 SELECT '2_MAR17_AFTER_LOAD_1'    AS step, mar17_rows, mar17_pesos FROM tmp_mar17_after_load1
 UNION ALL
 SELECT '3_MAR17_AFTER_LOAD_2'    AS step, mar17_rows, mar17_pesos FROM tmp_mar17_after_load2;
 
--- All other days unchanged: BEFORE vs AFTER backfill
 SELECT
     'OTHER_DAYS_BEFORE' AS step,
     other_rows          AS row_count,

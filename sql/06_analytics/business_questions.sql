@@ -26,8 +26,8 @@ BEGIN
     INTO baseline_total
     FROM mart.v_net_sales;
 
-    IF baseline_total IS DISTINCT FROM 1541459.50::numeric THEN
-        RAISE EXCEPTION '%: governed net-sales total should be 1541459.50, got %',
+    IF baseline_total IS DISTINCT FROM 1541594.50::numeric THEN
+        RAISE EXCEPTION '%: governed net-sales total should be 1541594.50, got %',
             p_question, baseline_total;
     END IF;
 

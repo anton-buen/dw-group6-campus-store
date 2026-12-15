@@ -103,7 +103,7 @@ WHERE schemaname = 'mart'
 
 -- EVIDENCE 3.1b: Exact same query run as OWNER vs TWO DIFFERENT BRANCH MANAGERS
 
--- 1) Run as table OWNER (sees all 4 branches: 9,359 rows / 1,541,459.50 net sales)
+-- 1) Run as table OWNER (sees all 4 branches: 9,359 rows / 1,541,594.50 net sales)
 SELECT
     current_user     AS running_as,
     b.branch_code,

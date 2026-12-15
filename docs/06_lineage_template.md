@@ -33,7 +33,7 @@ flowchart LR
         D1["shared.dim_date, shared.dim_term,<br/>shared.dim_college, shared.dim_program,<br/>shared.dim_student"]
         D2["mart.dim_branch, mart.dim_product (SCD2),<br/>mart.dim_customer"]
         FACT["mart.fct_sales<br/>(RLS: rls_fct_sales_branch_only)"]
-        AUD["audit.watermarks,<br/>audit.etl_watermark,<br/>audit.deleted_sales_keys,<br/>audit.branch_manager_map,<br/>audit.dq_test_results,<br/>audit.alert"]
+        AUD["audit.watermarks,<br/>audit.etl_watermark,<br/>audit.deleted_sales_keys,<br/>audit.updated_sales_keys,<br/>audit.branch_manager_map,<br/>audit.dq_test_results,<br/>audit.alert"]
     end
 
     subgraph SEM["5. Governed Metric & Analytics"]
@@ -71,7 +71,7 @@ flowchart LR
     S3 -- "02_change_log_load.sql<br/>(I/U/D events + LSN)" --> FACT
     S4 -- "05_rerun_and_backfill.sql<br/>(2026-03-17 backfill)" --> FACT
 
-    S3 -- "Change-log LSN and delete tombstones" --> AUD
+    S3 -- "Change-log LSN, update versions, and delete tombstones" --> AUD
     S4 -- "Backfill processing and reconciliation" --> AUD
     AUD -. "guards reruns, data quality and RLS" .-> FACT
 
@@ -94,7 +94,7 @@ flowchart LR
 | **Intermediate**    | `int.int_sales.line_amount` (`numeric(12,2)`)  | `sql/02_intermediate/01_clean_sales.sql`                                                                                                                          | Deduplicated on `(receipt_no, line_no)` by newest `updated_at`; PHP prefixes, commas, and spaces are removed before numeric conversion; validates `ROUND(quantity * unit_price - discount_amount, 2) = line_amount`; invalid records are routed to `rej.rej_sales`. |
 | **Fact**            | `mart.fct_sales.line_amount` (`numeric(12,2)`) | `sql/03_marts/02_load_fct_sales.sql` and `sql/05_cdc/01_watermark_load.sql` through `05_rerun_and_backfill.sql`                                                   | Loaded using `(receipt_no, line_no)` as the natural key and SCD Type 2 point-in-time `product_key` lookup; deleted rows are recorded in `audit.deleted_sales_keys`; protected by `rls_fct_sales_branch_only`.                                                       |
 | **Governed Metric** | `mart.v_net_sales.net_sales` (`numeric(12,2)`) | `sql/03_marts/04_metric_net_sales.sql`                                                                                                                            | `CASE WHEN txn_type = 'SALE' THEN line_amount WHEN txn_type = 'REFUND' THEN -line_amount ELSE 0 END`; uses `security_invoker = true`.                                                                                                                               |
-| **Analytics & BI**  | `SUM(net_sales)`                               | `sql/06_analytics/business_questions.sql` and Dashboard                                                                                                           | Aggregated across `dim_branch`, `dim_term`, `dim_date`, `dim_product`, `dim_customer`, and `shared.dim_college`; the team's final warehouse evidence reports a grand total of PHP 1,541,459.50.                                                                     |
+| **Analytics & BI**  | `SUM(net_sales)`                               | `sql/06_analytics/business_questions.sql` and Dashboard                                                                                                           | Aggregated across `dim_branch`, `dim_term`, `dim_date`, `dim_product`, `dim_customer`, and `shared.dim_college`; the team's final warehouse evidence reports a grand total of PHP 1,541,594.50.                                                                     |
 
 ## Watermark and Audit Lineage
 

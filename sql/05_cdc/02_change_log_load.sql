@@ -1,18 +1,9 @@
 -- SESSION 2, task 1b: CDC with a change log                    Lead: ETL Engineer
--- Run source/03_change_log_may08_to_14.sql. It creates src.sales_change_log.
--- These changes are NOT in src.sales. Apply the log to your warehouse:
---   I = insert,  U = update (the row holds the full new values),  D = delete (key only)
--- Think about: the order of events (lsn), a row changed more than once, an event that is
--- delivered twice, and what a delete should do to your fact table and to later reruns.
--- Save the last lsn you applied.
---
--- Evidence: events read, events applied by type, last lsn, one deleted row shown gone,
--- and proof that applying the same log a second time changes nothing.
 \set ON_ERROR_STOP on
 
 BEGIN;
 
--- 1. Persistent tombstone table so deletes are respected on later reruns (Task 5)
+-- 1. Persistent tombstone & update-version tables so deletes and updates win on later reruns
 CREATE TABLE IF NOT EXISTS audit.deleted_sales_keys (
     receipt_no      text NOT NULL,
     line_no         integer NOT NULL,
@@ -22,12 +13,20 @@ CREATE TABLE IF NOT EXISTS audit.deleted_sales_keys (
     PRIMARY KEY (receipt_no, line_no)
 );
 
+CREATE TABLE IF NOT EXISTS audit.updated_sales_keys (
+    receipt_no      text NOT NULL,
+    line_no         integer NOT NULL,
+    updated_lsn     bigint NOT NULL,
+    updated_at      timestamp NOT NULL,
+    recorded_at     timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (receipt_no, line_no)
+);
+
 -- 2. Ensure watermark row exists for the change log stream
 INSERT INTO audit.watermarks (stream_name, last_watermark, last_lsn)
 VALUES ('sales_change_log', TIMESTAMP '1900-01-01', 0)
 ON CONFLICT (stream_name) DO NOTHING;
 
--- Temp table to report this run's stats cleanly after COMMIT
 CREATE TEMP TABLE tmp_cdc_run_stats (
     lsn_before       bigint,
     lsn_after        bigint,
@@ -78,7 +77,6 @@ BEGIN
 
     v_lsn_after := v_lsn_before;
 
-    -- Count total raw events newer than last_lsn (including any duplicate deliveries)
     SELECT COUNT(*) INTO v_events_read
     FROM src.sales_change_log
     WHERE lsn::bigint > v_lsn_before;
@@ -87,7 +85,6 @@ BEGIN
     FROM src.sales_change_log
     WHERE lsn::bigint > v_lsn_before;
 
-    -- Replay deduplicated events strictly in LSN order
     FOR rec IN
         SELECT DISTINCT ON (lsn::bigint)
             lsn::bigint AS lsn_num,
@@ -114,6 +111,10 @@ BEGIN
                 deleted_at  = EXCLUDED.deleted_at,
                 recorded_at = now();
 
+            DELETE FROM audit.updated_sales_keys
+            WHERE receipt_no = v_receipt_no
+              AND line_no    = v_line_no;
+
             v_applied_d := v_applied_d + 1;
 
         ELSIF rec.op_code IN ('I', 'U') THEN
@@ -132,7 +133,6 @@ BEGIN
                                    THEN REPLACE(REPLACE(REPLACE(TRIM(rec.line_total), 'PHP', ''), ',', ''), ' ', '')::numeric(12,2) END;
             v_pay_method   := UPPER(TRIM(rec.payment_method));
 
-            -- Lookup surrogate keys
             SELECT date_key, term_key INTO v_date_key, v_term_key
             FROM shared.dim_date WHERE full_date = v_sold_at::date;
 
@@ -147,7 +147,6 @@ BEGIN
             SELECT COALESCE((SELECT customer_key FROM mart.dim_customer WHERE customer_id = v_customer_id), -1)
             INTO v_customer_key;
 
-            -- Validate
             v_reject_reason := CASE
                 WHEN v_sold_at IS NULL OR v_date_key IS NULL THEN 'INVALID_SOLD_AT_DATE'
                 WHEN v_qty IS NULL OR v_qty <= 0             THEN 'INVALID_QUANTITY'
@@ -195,15 +194,23 @@ BEGIN
                     line_amount       = EXCLUDED.line_amount,
                     sold_at           = EXCLUDED.sold_at,
                     source_updated_at = EXCLUDED.source_updated_at,
-                    loaded_at         = now();
+                    loaded_at         = now()
+                WHERE EXCLUDED.source_updated_at >= mart.fct_sales.source_updated_at;
 
-                -- If a previously deleted key is re-inserted later, remove its tombstone
                 DELETE FROM audit.deleted_sales_keys
                 WHERE receipt_no = v_receipt_no AND line_no = v_line_no;
 
                 IF rec.op_code = 'I' THEN
                     v_applied_i := v_applied_i + 1;
                 ELSE
+                    INSERT INTO audit.updated_sales_keys (receipt_no, line_no, updated_lsn, updated_at)
+                    VALUES (v_receipt_no, v_line_no, rec.lsn_num, v_committed_at)
+                    ON CONFLICT (receipt_no, line_no) DO UPDATE
+                    SET updated_lsn = EXCLUDED.updated_lsn,
+                        updated_at  = EXCLUDED.updated_at,
+                        recorded_at = now()
+                    WHERE EXCLUDED.updated_lsn >= audit.updated_sales_keys.updated_lsn;
+
                     v_applied_u := v_applied_u + 1;
                 END IF;
             END IF;
@@ -214,7 +221,6 @@ BEGIN
         END IF;
     END LOOP;
 
-    -- Save new last_lsn
     UPDATE audit.watermarks
     SET last_lsn   = v_lsn_after,
         updated_at = now()
@@ -229,10 +235,8 @@ $$;
 
 COMMIT;
 
--- Evidence 2.2a: Events read, applied by type (I, U, D), dupes skipped, and last_lsn saved
 SELECT * FROM tmp_cdc_run_stats;
 
--- Evidence 2.2b: Deleted rows shown gone from mart.fct_sales
 SELECT
     d.receipt_no,
     d.line_no,
@@ -244,6 +248,5 @@ LEFT JOIN mart.fct_sales f
  AND d.line_no    = f.line_no
 ORDER BY d.deleted_lsn;
 
--- Current fct_sales totals (compare Run 1 vs Run 2 to prove idempotency)
 SELECT COUNT(*) AS fct_sales_rows, SUM(line_amount) AS fct_sales_pesos
 FROM mart.fct_sales;
