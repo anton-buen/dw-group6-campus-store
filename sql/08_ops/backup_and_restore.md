@@ -6,7 +6,7 @@
 
 ## Session 2 plan comparison
 
-The fact-backed ROLLUP over `mart.v_net_sales` used 173 shared-buffer hits and took 12.800 ms. The same branch/term aggregation over `mart.mv_net_sales_branch_term` used 1 shared-buffer hit and took 0.151 ms. The materialized view is refreshed from the governed metric; net sales is not redefined in the summary.
+The fact-backed ROLLUP over `mart.v_net_sales` used 173 shared-buffer hits and took 10.073 ms. The same branch/term aggregation over `mart.mv_net_sales_branch_term` used 1 shared-buffer hit and took 0.048 ms. The materialized view is refreshed from the governed metric; net sales is not redefined in the summary.
 
 Full plans are in `evidence/session2_plan_before.txt` and `evidence/session2_plan_after.txt`.
 
