@@ -34,7 +34,7 @@ psql -d campus_store -f sql/06_analytics/business_questions.sql
 psql -d campus_store -f sql/07_security/01_row_level_security.sql
 ```
 
-**Success check:** Every test in `audit.dq_test_results` reports `PASS` (`0` failed rows) and `02_audit_totals.sql` reports `0` unexplained rows (`0.00` pesos). After applying all Session 2 increments, `mart.v_net_sales` holds **`9,359`** rows and **`₱1,541,459.50`** in net sales.
+**Success check:** Every test in `audit.dq_test_results` reports `PASS` (`0` failed rows) and `02_audit_totals.sql` reports `0` unexplained rows (`0.00` pesos). After applying all Session 2 increments, `mart.v_net_sales` holds **`9,359`** rows and **`₱1,541,594.50`** in net sales.
 
 ## 2. Load new data (daily)
 Run incremental CDC scripts in order and refresh the executive summary view:
@@ -67,7 +67,7 @@ pg_dump -Fc -d campus_store -f sql/08_ops/campus_store.dump
 pg_dumpall --roles-only -f sql/08_ops/roles.sql
 ```
 
-*Drill benchmark (`sql/08_ops/backup_and_restore.md`): **`1,114,702` bytes (~1.09 MB)** in **`2.706 s`** (sub-second on warm local SSD). Script: `sql/08_ops/backup.sh`.*
+*Drill benchmark (`sql/08_ops/backup_and_restore.md`): **`1,111,981` bytes (1,085.92 KB)** in **`0.709 s`** (sub-second on warm local SSD). Script: `sql/08_ops/backup.sh`.*
 
 ## 5. Restore
 ```powershell
@@ -76,8 +76,8 @@ pg_restore -d campus_store sql/08_ops/campus_store.dump
 psql -d campus_store -c "ANALYZE;" -c "REFRESH MATERIALIZED VIEW mart.mv_net_sales_branch_term;"
 ```
 
-* **Drill restore time:** **`2.361 s`** (`pg_restore --clean --if-exists`) / **`1.047 s`** (clean DB restore).
-* **Post-restore checks & fixes:** Run `ANALYZE` (planner stats are not saved in dumps), refresh `mart.mv_net_sales_branch_term`, verify `mart.v_net_sales` equals **`9,359`** rows / **`₱1,541,459.50`**, confirm `pg_policies` contains `rls_fct_sales_branch_only`, and test `SET ROLE mgr_bks_main` (`1,915` rows / `₱615,484.50`). On a brand-new server, restore `roles.sql` (or re-run `sql/07_security/01_row_level_security.sql`) before running `pg_restore`. Script: `sql/08_ops/restore.sh`.
+* **Drill restore time:** **`1.173 s`** (`pg_restore --clean --if-exists`).
+* **Post-restore checks & fixes:** Run `ANALYZE` (planner stats are not saved in dumps), refresh `mart.mv_net_sales_branch_term`, verify `mart.v_net_sales` equals **`9,359`** rows / **`₱1,541,594.50`**, confirm `pg_policies` contains `rls_fct_sales_branch_only`, and test `SET ROLE mgr_bks_main` (`1,915` rows / `₱615,484.50`). On a brand-new server, restore `roles.sql` (or re-run `sql/07_security/01_row_level_security.sql`) before running `pg_restore`. Script: `sql/08_ops/restore.sh`.
 
 ## 6. When a test fails or data is stale
 1. **Who looks first:** The **Data Steward** checks `audit.dq_test_results`, queries `rej.rej_sales` grouped by `reject_reason`, and runs `psql -d campus_store -f sql/04_tests/03_freshness_alert.sql`.
@@ -89,4 +89,4 @@ psql -d campus_store -c "ANALYZE;" -c "REFRESH MATERIALIZED VIEW mart.mv_net_sal
 - **Clean Staging & Intermediate Layers:** Verified 1:1 row parity from `src.*` into `stg.stg_*` (`sql/01_staging/01_stage_source.sql`) and deterministic deduplication, currency/timestamp standardization, and math-check quarantine into `rej.rej_sales` (`sql/02_intermediate/*`).
 - **Surrogate Key Resolution:** Verified integer surrogate keys across all star and shared dimensions (`sql/03_marts/01_load_dimensions.sql`, `02_load_fct_sales.sql`), with `-1` unknown-member rows in `mart.dim_customer` and `shared.dim_term` guaranteeing zero orphaned foreign keys.
 - **Incremental Watermark & LSN Tracking:** Verified high-water mark ingestion in `audit.etl_watermark` (`sql/05_cdc/01_watermark_load.sql`), LSN-ordered `I`/`U`/`D` change-log processing with persistent tombstones in `audit.deleted_sales_keys` (`sql/05_cdc/02_change_log_load.sql`), SCD Type 2 price versioning (`sql/05_cdc/03_scd2_product_price.sql`), and `order_channel` schema evolution (`sql/05_cdc/04_late_data_and_new_column.sql`).
-- **Idempotent Rerun & Backfill Verification:** Executed `sql/05_cdc/05_rerun_and_backfill.sql` back-to-back after loading `source/06_reextract_2026-03-17.sql`, confirming voided sales remain deleted, single-day backfills do not alter other dates, and `mart.v_net_sales` stays locked at **9,359 rows** and **PHP 1,541,459.50**.
+- **Idempotent Rerun & Backfill Verification:** Executed `sql/05_cdc/05_rerun_and_backfill.sql` back-to-back after loading `source/06_reextract_2026-03-17.sql`, confirming voided sales remain deleted, single-day backfills do not alter other dates, and `mart.v_net_sales` stays locked at **9,359 rows** and **PHP 1,541,594.50**.

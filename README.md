@@ -3,7 +3,7 @@
 **Course:** CSELEC1C Data Warehousing · Final Case Study (100 points)  
 **Database:** PostgreSQL 16 (`campus_store`)  
 **BI Dashboard:** Metabase (Free Edition) — see `dashboard/README.md` and `dashboard/dashboard_spec.json`  
-**Verified Final Baseline:** `9,359` fact lines · `₱1,541,459.50` net sales (`mart.v_net_sales`)
+**Verified Final Baseline:** `9,359` fact lines · `₱1,541,594.50` net sales (`mart.v_net_sales`)
 
 ---
 
@@ -77,7 +77,7 @@ psql -d campus_store -f sql/03_marts/04_metric_net_sales.sql
 psql -d campus_store -f sql/06_analytics/business_questions.sql
 ```
 
-**Session 2 Checkpoints:** `mart.v_net_sales` holds **`9,359` rows** and **`₱1,541,459.50`** net sales; all Q1–Q6 reconciliation assertions `PASS`; `mart.mv_net_sales_branch_term` cuts Q1 shared-buffer hits from `173` to `1`.
+**Session 2 Checkpoints:** `mart.v_net_sales` holds **`9,359` rows** and **`₱1,541,594.50`** net sales; all Q1–Q6 reconciliation assertions `PASS`; `mart.mv_net_sales_branch_term` cuts Q1 shared-buffer hits from `173` to `1`.
 
 ### 3. Session 3 — Row-Level Security & Backup / Recovery
 ```powershell
@@ -86,4 +86,4 @@ pg_dump -Fc -d campus_store -f sql/08_ops/campus_store.dump
 pg_dumpall --roles-only -f sql/08_ops/roles.sql
 ```
 
-**Session 3 Checkpoints:** Owner sees all `9,359` rows (`₱1,541,459.50`), `mgr_bks_main` sees only `1,915` rows (`₱615,484.50`), and `mgr_cnt_carp` sees only `2,716` rows (`₱170,181.00`). See `sql/08_ops/backup_and_restore.md` and `docs/07_runbook_template.md` for full recovery benchmarks and procedures.
+**Session 3 Checkpoints:** Owner sees all `9,359` rows (`₱1,541,594.50`), `mgr_bks_main` sees only `1,915` rows (`₱615,484.50`), and `mgr_cnt_carp` sees only `2,716` rows (`₱170,271.00`). See `sql/08_ops/backup_and_restore.md` and `docs/07_runbook_template.md` for full recovery benchmarks and procedures.
